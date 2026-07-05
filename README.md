@@ -9,8 +9,15 @@ dashboard.
 > Node.js/Express + MongoDB for the application layer, with a Python /
 > LangGraph agent providing the AI capabilities.
 
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![Node.js](https://img.shields.io/badge/Node.js-18+-339933?logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-8-47A248?logo=mongodb&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.111-009688?logo=fastapi&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-agentic_AI-1C3C3C)
+
 <!--
-TODO before sharing this repo:
+TODO before sharing this repo further:
 1. Record a short screen capture (15-30s) of: logging in -> viewing the
    product grid -> opening a 3D model -> asking the agent a question.
 2. Save it as docs/demo.gif and it will render right here.
@@ -23,6 +30,15 @@ Most student AI projects are a single Python script with a notebook. This one
 is deliberately a real full-stack slice: a JS backend that a production team
 would actually deploy, talking to a separate AI microservice the way a
 polyglot engineering team typically splits responsibilities.
+
+## Known issues
+
+The `/ask` chat endpoint is currently being debugged — it intermittently
+returns a 500 error, most likely from a version mismatch between `langgraph`
+and `langchain-groq` after unpinning dependencies to work around a Python
+3.14 build incompatibility. The rest of the stack (auth, product CRUD, ESG
+scoring pipeline, 3D viewer, Node ↔ Python service split) is functional and
+tested end-to-end. Tracking the fix in [Issues](../../issues).
 
 ## Architecture
 
@@ -38,33 +54,33 @@ FastAPI + LangGraph agent
    (inventory Q&A, ESG scoring, cross-module reports)
 ```
 
-- **Frontend (`frontend-react/`)** - React + Vite. Login/register, a product
+- **Frontend (`frontend-react/`)** — React + Vite. Login/register, a product
   grid with stock and ESG badges, an interactive 3D viewer per product
   (Google `<model-viewer>`), and a chat panel for natural-language queries.
-- **Backend gateway (`backend-node/`)** - Express REST API. Owns
+- **Backend gateway (`backend-node/`)** — Express REST API. Owns
   authentication (JWT, bcrypt password hashing, role-based access for
   owner/staff), product CRUD, and proxies AI requests to the Python service
   so the frontend only ever talks to one backend.
-- **AI service (`ai-service-python/`)** - FastAPI service running a LangGraph
-  ReAct agent (same tool-based pattern as my [MapMind](#) project, applied to
-  retail data instead of map data). Tools: `query_inventory`,
-  `low_stock_report`, `esg_score_lookup`, `high_carbon_products`,
-  `store_summary_report`. Also exposes a direct `/esg-score` endpoint using a
-  transparent, rule-based scoring function.
+- **AI service (`ai-service-python/`)** — FastAPI service running a LangGraph
+  ReAct agent (same tool-based pattern as my [MapMind](https://github.com/NeerajGupta18/MapMind)
+  project, applied to retail data instead of map data). Tools:
+  `query_inventory`, `low_stock_report`, `esg_score_lookup`,
+  `high_carbon_products`, `store_summary_report`. Also exposes a direct
+  `/esg-score` endpoint using a transparent, rule-based scoring function.
 
 ## Features
 
 - Natural-language inventory chat ("which products are low on stock and have
   a high carbon footprint?")
-- Explainable ESG / sustainability scoring per product (0-100, with reasons)
+- Explainable ESG / sustainability scoring per product (0–100, with reasons)
 - Interactive 3D product viewer
 - JWT authentication with owner/staff roles
-- Clean Node <-> Python microservice split over REST
+- Clean Node ↔ Python microservice split over REST
 
 ## Tech stack
 
 `React` `Node.js` `Express` `MongoDB` `Mongoose` `JWT` `Python` `FastAPI`
-`LangGraph` `LangChain`
+`LangGraph` `LangChain` `Groq (Llama 3.3 70B)`
 
 ## Running it locally
 
@@ -77,9 +93,12 @@ free MongoDB Atlas cluster).
 cd ai-service-python
 python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env   # add your ANTHROPIC_API_KEY
+cp .env.example .env   # add your GROQ_API_KEY (free, no card - console.groq.com)
 uvicorn main:app --reload --port 8000
 ```
+
+The agent runs on Groq's free tier (Llama 3.3 70B, tool-calling capable) —
+no paid API key required.
 
 ### 2. Backend gateway (Node)
 
@@ -117,11 +136,13 @@ shelfvue-ai/
 
 ## Roadmap / what I'd add next
 
+- Fix the `/ask` agent 500 error (pin `langgraph`/`langchain-groq` to a
+  known-compatible version pair)
 - Swap the rule-based ESG scorer for a trained model on a larger labeled
-  dataset (same pattern as my MapQualityIQ project)
+  dataset (same pattern as my [MapQualityIQ](https://github.com/NeerajGupta18/MapQualityIQ) project)
 - Vector search (RAG) over product descriptions for fuzzier queries
 - Deploy: Node + React on Render/Vercel, MongoDB Atlas free tier
 
 ## Author
 
-Neeraj Gupta - [GitHub](#) - [LinkedIn](#)
+Neeraj Gupta — [GitHub](https://github.com/NeerajGupta18) — [LinkedIn](https://www.linkedin.com/in/neerajgupta18/)
